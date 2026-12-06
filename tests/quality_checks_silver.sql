@@ -24,3 +24,23 @@ SELECT DISTINCT prd_line FROM silver.crm_prd_info;
 SELECT *
 FROM silver.crm_prd_info
 WHERE prd_end_dt < prd_start_dt;
+
+
+-- ===========================================================
+-- silver.crm_sales_details
+-- ===========================================================
+
+-- Wrong date order: order must be before shipping and due date
+-- Expectation: no results
+SELECT *
+FROM silver.crm_sales_details
+WHERE sls_order_dt > sls_ship_dt
+   OR sls_order_dt > sls_due_dt;
+
+-- Business rule: sales = quantity * price, no NULLs, no negatives
+-- Expectation: no results
+SELECT sls_sales, sls_quantity, sls_price
+FROM silver.crm_sales_details
+WHERE sls_sales != sls_quantity * sls_price
+   OR sls_sales IS NULL OR sls_quantity IS NULL OR sls_price IS NULL
+   OR sls_sales <= 0    OR sls_quantity <= 0    OR sls_price <= 0;
