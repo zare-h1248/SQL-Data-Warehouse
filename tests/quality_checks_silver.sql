@@ -44,3 +44,24 @@ FROM silver.crm_sales_details
 WHERE sls_sales != sls_quantity * sls_price
    OR sls_sales IS NULL OR sls_quantity IS NULL OR sls_price IS NULL
    OR sls_sales <= 0    OR sls_quantity <= 0    OR sls_price <= 0;
+
+
+-- ===========================================================
+-- silver.erp_cust_az12
+-- ===========================================================
+
+-- Key match with CRM: cid should match cst_key
+-- Expectation: no results
+SELECT cid
+FROM silver.erp_cust_az12
+WHERE cid NOT IN (SELECT cst_key FROM silver.crm_cust_info);
+
+-- Birthdates in the future
+-- Expectation: no results
+SELECT bdate
+FROM silver.erp_cust_az12
+WHERE bdate > GETDATE();
+
+-- Standardization
+-- Expectation: Female, Male, n/a
+SELECT DISTINCT gen FROM silver.erp_cust_az12;
