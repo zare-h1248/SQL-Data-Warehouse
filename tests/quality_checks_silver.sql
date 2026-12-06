@@ -65,3 +65,36 @@ WHERE bdate > GETDATE();
 -- Standardization
 -- Expectation: Female, Male, n/a
 SELECT DISTINCT gen FROM silver.erp_cust_az12;
+
+
+
+-- ===========================================================
+-- silver.erp_loc_a101
+-- ===========================================================
+
+-- Key match with CRM: cid should match cst_key
+-- Expectation: no results
+SELECT cid
+FROM silver.erp_loc_a101
+WHERE cid NOT IN (SELECT cst_key FROM silver.crm_cust_info);
+
+-- Standardization
+-- Expectation: each country only once, plus n/a
+SELECT DISTINCT cntry FROM silver.erp_loc_a101 ORDER BY cntry;
+
+
+-- ===========================================================
+-- silver.erp_px_cat_g1v2
+-- ===========================================================
+
+-- Unwanted spaces
+-- Expectation: no results
+SELECT *
+FROM silver.erp_px_cat_g1v2
+WHERE cat         != TRIM(cat)
+   OR subcat      != TRIM(subcat)
+   OR maintenance != TRIM(maintenance);
+
+-- Standardization
+SELECT DISTINCT cat         FROM silver.erp_px_cat_g1v2;
+SELECT DISTINCT maintenance FROM silver.erp_px_cat_g1v2;
