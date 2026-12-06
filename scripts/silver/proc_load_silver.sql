@@ -133,3 +133,34 @@ SELECT
 FROM bronze.erp_cust_az12;
 
 
+-- ===========================================================
+-- Load silver.erp_loc_a101
+-- ===========================================================
+TRUNCATE TABLE silver.erp_loc_a101;
+
+INSERT INTO silver.erp_loc_a101 (
+    cid, cntry
+)
+SELECT
+    REPLACE(cid, '-', '') AS cid,                      -- Fix 1: remove '-' to match cst_key
+    CASE                                               -- Fix 2: one name per country
+        WHEN TRIM(cntry) = 'DE'                 THEN 'Germany'
+        WHEN TRIM(cntry) IN ('US', 'USA')       THEN 'United States'
+        WHEN TRIM(cntry) = '' OR cntry IS NULL  THEN 'n/a'
+        ELSE TRIM(cntry)
+    END AS cntry
+FROM bronze.erp_loc_a101;
+
+-- ===========================================================
+-- Load silver.erp_px_cat_g1v2
+-- ===========================================================
+TRUNCATE TABLE silver.erp_px_cat_g1v2;
+
+INSERT INTO silver.erp_px_cat_g1v2 (
+    id, cat, subcat, maintenance
+)
+SELECT
+    id, cat, subcat, maintenance                       -- no fixes needed: data is already clean
+FROM bronze.erp_px_cat_g1v2;
+
+
