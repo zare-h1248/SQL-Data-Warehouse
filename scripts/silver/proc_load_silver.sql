@@ -1,4 +1,49 @@
-CREATE OR ALTER PROCEDURE silver.load_silver
+/*
+===============================================================================
+Stored Procedure : silver.load_silver
+Layer            : Silver (Bronze -> Silver)
+===============================================================================
+Purpose:
+    Loads the cleaned and standardised data from the bronze schema into the
+    silver schema. It is a full reload: every silver table is emptied first
+    and then filled again.
+
+What it does:
+    1. Truncates each silver table.
+    2. Cleans and transforms the bronze data:
+       - crm_cust_info      : removes duplicates and NULL IDs (keeps the latest
+                              record per customer), trims text, decodes
+                              marital status and gender
+       - crm_prd_info       : splits prd_key into category ID and product key,
+                              replaces missing cost with 0, decodes product
+                              line, calculates the end date of each product
+       - crm_sales_details  : converts integer dates to DATE (invalid -> NULL),
+                              recalculates wrong or missing sales and price
+       - erp_cust_az12      : removes the 'NAS' prefix, sets future birth dates
+                              to NULL, standardises gender
+       - erp_loc_a101       : removes '-' from the customer ID, standardises
+                              country names
+       - erp_px_cat_g1v2    : loaded as it is (data is already clean)
+    3. Inserts the result into the silver tables.
+
+Error handling:
+    The whole load runs in a TRY/CATCH block. On failure, it prints the error
+    message, number, state and line, and then re-raises the error (THROW).
+
+Parameters:
+    None. The procedure has no input and no output parameters.
+
+Usage:
+    EXEC silver.load_silver;
+
+Note:
+    Run the bronze load first. Tables are truncated one after another, so a
+    failure in a later step can leave earlier tables already reloaded.
+===============================================================================
+*/
+
+
+CREATE OR ALTER PROCEDURE silver.load_silver AS
         BEGIN
     BEGIN TRY
     
